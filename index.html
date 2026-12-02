@@ -141,14 +141,14 @@ const POSE_SRC=[
  [[0.24,1.18,0.34],[-0.24,1.16,0.28],[0.22,0,0.22],[-0.2,0,-0.22],0.16,0.16],   //1 stance R-lead
  'm1',
  [[0.26,0.95,0.42],[-0.26,0.95,0.42],[0.24,0,0.18],[-0.24,0,-0.18],0.36,0.30],   //3 level change
- [[0.18,0.92,0.56],[-0.18,0.92,0.56],[0.2,0,0.56],[-0.16,0,-0.40],0.50,0.40],    //4 penetration step R
+ [[0.18,0.92,0.56],[-0.18,0.92,0.56],[0.2,0,0.56],[-0.16,0,-0.36],0.52,0.36,{hl:[0,0.95],hp:0.12}],    //4 penetration step R: lead shin ~vertical, trail heel up, knee near the mat
  'm4',
  [[0.3,1.2,0.3],[-0.24,1.18,0.28],[0.3,0,0.14],[-0.16,0,-0.2],0.17,0.16],       //6 circle R
  'm6',
  [[0.28,1.0,0.22],[-0.24,1.22,0.30],[0.2,0,0.2],[-0.2,0,-0.2],0.19,0.2],        //8 snap + circle
- [[0.05,1.5,0.58],[-0.28,1.26,0.42],[0.2,0,0.24],[-0.2,0,-0.2],0.14,0.18],      //9 collar tie R
+ [[0.05,1.5,0.58],[-0.28,1.26,0.42],[0.2,0,0.24],[-0.2,0,-0.2],0.14,0.18,{tw:0.1}],      //9 collar tie R
  'm9',
- [[0.28,0.98,0.14],[-0.2,1.3,0.42],[0.2,0,0.22],[-0.2,0,-0.2],0.30,0.34],       //11 snap down R
+ [[0.28,0.98,0.14],[-0.2,1.3,0.42],[0.2,0,0.22],[-0.2,0,-0.2],0.30,0.34,{tw:0.15,hp:0.25}],       //11 snap down R
  'm11',
  [[0.22,1.08,0.30],[-0.15,1.26,0.42],[0.16,0,0.2],[-0.18,0,-0.15],0.16,0.18],   //13 snap to inside tie
  [[0.09,1.5,0.57],[-0.09,1.5,0.57],[0.18,0,0.12],[-0.18,0,-0.1],0.15,0.2],      //14 double collar tie
@@ -162,27 +162,27 @@ const POSE_SRC=[
  'm21',
  [[0.15,1.24,0.44],[-0.15,1.24,0.44],[0.2,0,0.1],[-0.2,0,-0.08],0.15,0.15],     //23 stripping to insides
  [[0.05,1.5,0.58],[-0.16,1.24,0.42],[0.18,0,0.2],[-0.18,0,-0.14],0.15,0.18],    //24 inside to collar
- [[-0.12,1.24,0.46],[-0.30,1.14,0.38],[0.12,0,-0.12],[-0.2,0,0.30],0.20,0.20],  //25 arm drag R
+ [[-0.02,1.12,0.34],[-0.3,1.14,0.36],[0.14,0,-0.12],[-0.2,0,0.30],0.20,0.20,{tw:-0.45,py:-0.2}],  //25 arm drag R: the body turns, the hand pulls at the hip, not across the midline
  'm25',
- [[-0.15,1.02,0.20],[-0.32,1.10,0.26],[0.1,0,-0.1],[-0.22,0,0.34],0.22,0.25],   //27 arm drag to back
- [[0.2,1.3,0.42],[-0.28,1.05,0.30],[0.16,0,0.14],[-0.16,0,-0.1],0.22,0.22],     //28 fake drag to snap
+ [[-0.1,0.98,0.22],[-0.3,1.06,0.26],[0.1,0,-0.1],[-0.22,0,0.34],0.22,0.25,{tw:-0.7,py:-0.4,hp:0.1}],   //27 arm drag to back
+ [[0.15,1.25,0.40],[-0.26,1.05,0.30],[0.16,0,0.14],[-0.16,0,-0.1],0.22,0.22,{tw:-0.2,hp:0.1}],     //28 fake drag to snap
  [[0.3,1.15,0.42],[-0.24,1.22,0.32],[0.2,0,0.2],[-0.2,0,-0.16],0.16,0.18],      //29 arm slap R
  'm29',
  [[0.22,1.12,0.38],[0.05,1.28,0.50],[0.18,0,-0.1],[-0.2,0,0.24],0.18,0.2],      //31 2-on-1 R
  'm31',
- [[0.2,1.38,0.60],[-0.26,1.28,0.42],[0.18,0,0.24],[-0.2,0,-0.18],0.16,0.22],    //33 underhook R
+ [[0.2,1.38,0.60],[-0.26,1.28,0.42],[0.18,0,0.24],[-0.2,0,-0.18],0.16,0.22,{tw:0.25,hy:0.25}],    //33 underhook R
  'm33',
- [[0.2,1.32,0.56],[-0.26,1.26,0.42],[0.2,0,-0.14],[-0.2,0,0.2],0.20,0.10],      //35 whizzer R
+ [[0.2,1.32,0.56],[-0.26,1.26,0.42],[0.2,0,-0.14],[-0.2,0,0.2],0.20,0.10,{tw:0.15}],      //35 whizzer R
  'm35',
  [[0.1,1.1,0.66],[-0.1,1.1,0.66],[0.16,0,0.30],[-0.18,0,0.05],0.22,0.20],       //37 underhook to body lock
- [[0.12,1.52,0.46],[-0.12,1.52,0.46],[0.14,0,0.05],[-0.14,0,-0.16],0.24,0.30],  //38 front head pinch
- [[0.06,1.34,0.50],[-0.06,1.34,0.50],[0.22,0,0.0],[-0.22,0,-0.3],0.30,0.32],    //39 front headlock
- [[0.02,1.42,0.55],[-0.27,1.22,0.42],[0.18,0,0.2],[-0.2,0,-0.14],0.18,0.2],     //40 cow catcher R
+ [[0.12,1.52,0.46],[-0.12,1.52,0.46],[0.14,0,0.05],[-0.14,0,-0.16],0.24,0.30,{hp:0.4,tw:0.1}],  //38 front head pinch
+ [[0.06,1.34,0.50],[-0.06,1.34,0.50],[0.22,0,0.0],[-0.22,0,-0.3],0.30,0.32,{hp:0.42}],    //39 front headlock
+ [[0.02,1.42,0.55],[-0.27,1.22,0.42],[0.18,0,0.2],[-0.2,0,-0.14],0.18,0.2,{tw:0.22,hp:0.2}],     //40 cow catcher R
  'm40',
  [[0.08,1.38,0.50],[-0.08,1.38,0.50],[0.16,0,0.14],[-0.16,0,-0.16],0.28,0.30],  //42 snap to front lock
- [[0.1,1.42,0.50],[-0.26,1.05,0.30],[0.12,0,-0.1],[-0.16,0,0.18],0.24,0.26],    //43 snap to cow catcher
- [[0.08,1.55,0.52],[-0.2,1.38,0.60],[0.18,0,0.22],[-0.2,0,-0.12],0.18,0.24],    //44 chin strap
- [[0.14,1.1,0.40],[-0.3,1.3,0.45],[0.2,0,0.36],[-0.18,0,-0.12],0.34,0.35],      //45 duck under R
+ [[0.1,1.42,0.50],[-0.26,1.05,0.30],[0.12,0,-0.1],[-0.16,0,0.18],0.24,0.26,{tw:0.2,hp:0.3}],    //43 snap to cow catcher
+ [[0.08,1.55,0.52],[-0.2,1.38,0.60],[0.18,0,0.22],[-0.2,0,-0.12],0.18,0.24,{tw:0.2,hp:0.15}],    //44 chin strap
+ [[0.22,1.26,0.50],[0.0,1.12,0.42],[0.26,0,0.40],[-0.18,0,-0.12],0.40,0.40,{tw:0.32,hy:0.35,hp:0.42}],      //45 duck under R
  'm45',
  [[0.28,1.32,0.40],[-0.24,1.22,0.34],[0.26,0,0.14],[-0.18,0,-0.12],0.17,0.18],  //47 shrug R
  'm47',
@@ -190,8 +190,12 @@ const POSE_SRC=[
  'm49',
 ];
 const POSE=[];
-for(let i=0;i<50;i++){ const e=POSE_SRC[i]; if(typeof e==='string'){ const o=POSE[parseInt(e.slice(1))-1]; POSE.push([[-o[1][0],o[1][1],o[1][2]],[-o[0][0],o[0][1],o[0][2]],[-o[3][0],0,o[3][2]],[-o[2][0],0,o[2][2]],o[4],o[5]]); } else POSE.push(e); }
-POSE.forEach((p,i)=>{ const m=moves[i]; m.rh=p[0]; m.lh=p[1]; m.rf=p[2]; m.lf=p[3]; m.hip=p[4]; m.lean=p[5]; });
+for(let i=0;i<50;i++){ const e=POSE_SRC[i];
+  if(typeof e==='string'){ const o=POSE[parseInt(e.slice(1))-1], x=o[6]||{};
+    const mx={}; for(const k in x){ mx[k]=(k==='tw'||k==='py'||k==='hy')?-x[k]:(k==='hl'?[x[k][1],x[k][0]]:x[k]); }
+    POSE.push([[-o[1][0],o[1][1],o[1][2]],[-o[0][0],o[0][1],o[0][2]],[-o[3][0],0,o[3][2]],[-o[2][0],0,o[2][2]],o[4],o[5],mx]); }
+  else POSE.push(e); }
+POSE.forEach((p,i)=>{ const m=moves[i]; m.rh=p[0]; m.lh=p[1]; m.rf=p[2]; m.lf=p[3]; m.hip=p[4]; m.lean=p[5]; m.ex=p[6]||{}; });
 
 let idx=0, playing=true, t=0, dur=2.8, mirrored=false, voiceOn=false;
 const canvas=document.getElementById('c');
@@ -257,17 +261,20 @@ rigRoot.add(labelR); rigRoot.add(labelL);
 
 // targets live in figure-local space (+Z forward, +X = figure's left): move data x is the figure's right, so x flips sign.
 // Mirror swaps the limbs (the move's R hand/foot go to the figure's left side) instead of crossing the arms.
-const T={rh:new THREE.Vector3(), lh:new THREE.Vector3(), rf:new THREE.Vector3(), lf:new THREE.Vector3(), hip:0.15, lean:0.16};
-const D={rh:new THREE.Vector3(), lh:new THREE.Vector3(), rf:new THREE.Vector3(), lf:new THREE.Vector3(), hip:0.15, lean:0.16};
+const T={rh:new THREE.Vector3(), lh:new THREE.Vector3(), rf:new THREE.Vector3(), lf:new THREE.Vector3(), hip:0.15, lean:0.16, tw:0, py:0, hy:0, hp:0, hlr:0, hll:0};
+const D={rh:new THREE.Vector3(), lh:new THREE.Vector3(), rf:new THREE.Vector3(), lf:new THREE.Vector3(), hip:0.15, lean:0.16, tw:0, py:0, hy:0, hp:0, hlr:0, hll:0};
+const SC=['hip','lean','tw','py','hy','hp','hlr','hll']; // scalar pose channels, lerped like the targets
 let slot={R:'r',L:'l'}; // which physical limb carries the move's R / L marker
 function setDst(i){
   const m=moves[i]; const mir=mirrored;
   const put=(dst,a,foot)=>dst.set(-a[0]*(mir?-1:1), foot?0:a[1], a[2]);
   put(mir?D.lh:D.rh,m.rh); put(mir?D.rh:D.lh,m.lh); put(mir?D.lf:D.rf,m.rf,true); put(mir?D.rf:D.lf,m.lf,true);
-  D.hip=m.hip; D.lean=m.lean;
+  D.hip=m.hip; D.lean=m.lean; const ex=m.ex||{}; D.tw=(ex.tw||0)*(mir?-1:1); D.py=(ex.py||0)*(mir?-1:1); D.hy=(ex.hy||0)*(mir?-1:1); D.hp=ex.hp||0;
+  // heel lift is per physical foot: ex.hl = [move's R foot, move's L foot]; mirrored swaps them
+  { const hl=ex.hl||[0,0]; D.hlr=mir?hl[1]:hl[0]; D.hll=mir?hl[0]:hl[1]; }
   slot={R:mir?'l':'r',L:mir?'r':'l'};
 }
-setDst(0); for(const k of ['rh','lh','rf','lf']) T[k].copy(D[k]); T.hip=D.hip; T.lean=D.lean;
+setDst(0); for(const k of ['rh','lh','rf','lf']) T[k].copy(D[k]); for(const k of SC) T[k]=D[k];
 
 function updateInfo(){
   const m=moves[idx]; const flowName={A:"STANCE",B:"COLLAR",C:"PUMMEL",D:"DRAG/SLAP",E:"HOOKS",F:"FRONT LOCK",G:"DUCK/SHRUG"}[m.flow];
@@ -288,7 +295,7 @@ function animate(now){
   // lerp targets (same 0.08/frame feel at 60fps, frame-rate independent)
   const k=1-Math.pow(1-0.08, dt*60);
   for(const n of ['rh','lh','rf','lf']) T[n].lerp(D[n], k);
-  T.hip+=(D.hip-T.hip)*k; T.lean+=(D.lean-T.lean)*k;
+  for(const n of SC) T[n]+=(D[n]-T[n])*k;
   controls.update();
   if(fig){
     const hp=fig.pose(T, now);

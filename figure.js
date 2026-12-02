@@ -128,6 +128,7 @@ export async function loadFigure(url, { envIntensity = 0.8, kitColor = [0.05, 0.
   const len = (a, b) => B[a].p.distanceTo(B[b].p);
   const L = { upArm: len('LeftArm', 'LeftForeArm'), foreArm: len('LeftForeArm', 'LeftHand'), thigh: len('LeftUpLeg', 'LeftLeg'), shin: len('LeftLeg', 'LeftFoot') };
   const footY0 = (B.LeftFoot.p.y + B.RightFoot.p.y) / 2;
+  const ballD = Math.hypot(B.LeftToeBase.p.x - B.LeftFoot.p.x, B.LeftToeBase.p.z - B.LeftFoot.p.z), ballH = B.LeftFoot.p.y - B.LeftToeBase.p.y;
   const ankleY = footY0 * s, legLen = (L.thigh + L.shin) * s, halfHip = Math.abs(B.LeftUpLeg.p.x - B.RightUpLeg.p.x) / 2 * s;
   const standHipY = ankleY + legLen * 0.995;
 
@@ -151,6 +152,7 @@ export async function loadFigure(url, { envIntensity = 0.8, kitColor = [0.05, 0.
   // ---------- per frame ----------
   const DQ = {}, DP = {};
   for (const n of NAMES) { DQ[n] = new THREE.Quaternion(); DP[n] = new THREE.Vector3(); }
+  const upT2 = new THREE.Vector3(), fwdT2 = new THREE.Vector3(), dFp = new THREE.Quaternion();
   const dH = new THREE.Quaternion(), dT = new THREE.Quaternion(), dHead = new THREE.Quaternion(), dF = new THREE.Quaternion(), breath = new THREE.Quaternion(), qS = new THREE.Quaternion(), qS2 = new THREE.Quaternion();
   const leftP = new THREE.Vector3(), fwdP = new THREE.Vector3(), leftT = new THREE.Vector3(), fwdT = new THREE.Vector3(), upT = new THREE.Vector3();
   const pelvis = new THREE.Vector3(), wH = new THREE.Vector3(), wA = new THREE.Vector3(), wB = new THREE.Vector3(), pole = new THREE.Vector3(), tmp = new THREE.Vector3();
@@ -171,7 +173,8 @@ export async function loadFigure(url, { envIntensity = 0.8, kitColor = [0.05, 0.
     // --- pelvis between the feet, a little toward the hands; yaw follows the lead foot
     const hx = (T.rh.x + T.lh.x) / 2, hz = (T.rh.z + T.lh.z) / 2, fx = (T.rf.x + T.lf.x) / 2, fz = (T.rf.z + T.lf.z) / 2;
     pelvis.set(fx + clamp(hx - fx, -0.15, 0.15) * 0.3, 0, fz + clamp(hz - fz, -0.3, 0.3) * 0.3);
-    const yaw = -clamp((T.lf.z - T.rf.z) * 0.9, -0.4, 0.4);
+    const tw = T.tw || 0, py = T.py || 0;   // tw: torso turn, py: extra pelvis turn, + = toward the figure's right (data frame)
+    const yaw = -clamp((T.lf.z - T.rf.z) * 0.9, -0.4, 0.4) - py;
     leftP.set(Math.cos(yaw), 0, -Math.sin(yaw)); fwdP.set(Math.sin(yaw), 0, Math.cos(yaw));
     // hip joints must reach their feet: cap the pelvis height by leg length
     let hipY = standHipY - drop;
@@ -185,7 +188,7 @@ export async function loadFigure(url, { envIntensity = 0.8, kitColor = [0.05, 0.
     // --- torso: leans forward with the drop (and a little side bend toward the hands), turns half the pelvis yaw
     const lean = clamp(T.lean != null ? T.lean : 0.10 + 1.3 * (info.drop - 0.10), 0.02, 0.7), sb = clamp((hx - pelvis.x) * 0.5, -0.18, 0.18);
     info.lean = lean;
-    const yt = yaw * 0.5;
+    const yt = yaw * 0.5 - tw;
     leftT.set(Math.cos(yt), 0, -Math.sin(yt)); fwdT.set(Math.sin(yt), 0, Math.cos(yt));
     upT.set(0, Math.cos(lean), 0).addScaledVector(fwdT, Math.sin(lean)).addScaledVector(leftT, sb).normalize();
     fwdT.addScaledVector(upT, -fwdT.dot(upT)).normalize(); leftT.crossVectors(upT, fwdT);
@@ -199,7 +202,9 @@ export async function loadFigure(url, { envIntensity = 0.8, kitColor = [0.05, 0.
       set(n, q2); fk(n);
     }
     // head stays level and looks ahead (toward the opponent), the neck takes some of the torso lean
-    leftP.set(Math.cos(yt), 0, -Math.sin(yt)); wA.set(Math.sin(yt), 0, Math.cos(yt)).addScaledVector(UP, -0.06).normalize();
+    // head: looks ahead (toward the opponent); hy turns it toward the figure's right, hp drops it (ducks / head control)
+    const ha = yt - (T.hy || 0), hpch = T.hp || 0;
+    wA.set(Math.sin(ha) * Math.cos(hpch), -Math.sin(hpch) - 0.06, Math.cos(ha) * Math.cos(hpch)).normalize();
     wB.copy(UP).addScaledVector(wA, -UP.dot(wA)).normalize(); frameBody(dHead, tmp.crossVectors(wB, wA), wB, wA);
     q2.copy(dT).slerp(dHead, 0.5); set('neck', q2); fk('neck');
     set('Head', dHead); fk('Head');
@@ -231,14 +236,20 @@ export async function loadFigure(url, { envIntensity = 0.8, kitColor = [0.05, 0.
       // leg: knee forward over the toes (a touch outward); foot flat on the mat, facing the pelvis direction
       fk(S.up);
       const ft = k === 'l' ? T.lf : T.rf;
-      wH.set(ft.x, ankleY, ft.z);
+      // heel lift (0..1): the foot pitches toes-down about its ball while the toe bone stays flat on the mat
+      const th = clamp(k === 'l' ? (T.hll || 0) : (T.hlr || 0), 0, 1) * 0.96, rise = th ? (ballD * Math.sin(th) - ballH * (1 - Math.cos(th))) * s : 0;
+      wH.set(ft.x, ankleY + rise, ft.z);
       pole.copy(fwdP).addScaledVector(leftP, 0.22 * sg);
       ik(DP[S.up], wH, L.thigh * s, L.shin * s, pole, sol);
       DP[S.leg].copy(sol.mid); DP[S.foot].copy(sol.end);
       aim(S.up, DP[S.up], DP[S.leg], sol.pole);
       aim(S.leg, DP[S.leg], DP[S.foot], sol.pole);
       frameBody(dF, leftP, UP, fwdP);
-      set(S.foot, dF); lock(S.toe, S.foot);
+      if (th) {
+        const c = Math.cos(th), sn = Math.sin(th);
+        upT2.copy(UP).multiplyScalar(c).addScaledVector(fwdP, sn); fwdT2.copy(fwdP).multiplyScalar(c).addScaledVector(UP, -sn);
+        set(S.foot, frameBody(dFp, leftP, upT2, fwdT2)); set(S.toe, dF);
+      } else { set(S.foot, dF); lock(S.toe, S.foot); }
     }
 
     bones.Hips.position.copy(DP.Hips).divideScalar(s * armScale);
