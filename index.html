@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Shadow Flow 3D - 50 Moves</title>
-<meta name="description" content="50-move BJJ / wrestling shadow flow trainer with a 3D mannequin.">
+<meta name="description" content="50-move BJJ / wrestling shadow flow trainer with a rigged 3D character.">
 <meta name="theme-color" content="#0a0e14">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -45,7 +45,8 @@
 <canvas id="c"></canvas>
 <noscript><p style="padding:80px 16px">This trainer needs JavaScript.</p></noscript>
 <div id="loadErr" style="display:none;position:fixed;top:60px;left:12px;right:12px;background:#3a1420;border:1px solid #803050;border-radius:10px;padding:10px;font-size:13px">Could not load the 3D engine. Check your connection and reload.</div>
-<script>setTimeout(()=>{if(!window.__flowReady)document.getElementById("loadErr").style.display="block"},8000)</script>
+<div id="loading" style="position:fixed;top:38%;left:0;right:0;text-align:center;font-size:14px;color:#8ba0b8;pointer-events:none">Loading figure…</div>
+<script>setTimeout(()=>{if(!window.__flowReady){document.getElementById("loadErr").style.display="block";var l=document.getElementById("loading");if(l)l.style.display="none"}},15000)</script>
 <div id="ui">
   <div id="card">
     <div id="num">FLOW A • 1 / 50</div>
@@ -77,59 +78,120 @@
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 const moves=[
- {n:"Wrestling Stance R-Lead",h:"R up, L up - elbows to ribs",f:"R forward, L back",t:"Bounce, stay low",flow:"A",rh:[0.3,1.35,0.35],lh:[-0.3,1.35,0.35],rf:[0.15,0,0.25],lf:[-0.15,0,-0.18]},
- {n:"Wrestling Stance L-Lead",h:"L up, R up - mirror",f:"L forward, R back",t:"Switch lead",flow:"A",rh:[0.3,1.35,0.35],lh:[-0.3,1.35,0.35],rf:[0.15,0,-0.18],lf:[-0.15,0,0.25]},
- {n:"Level Change",h:"Both down to floor",f:"Either low, knees bend",t:"Chest up, hips back",flow:"A",rh:[0.25,1.0,0.3],lh:[-0.25,1.0,0.3],rf:[0.15,0,0.12],lf:[-0.15,0,-0.12]},
- {n:"Penetration Step R",h:"Both up - shooting",f:"R knee forward, L trail",t:"Back straight",flow:"A",rh:[0.28,1.3,0.45],lh:[-0.28,1.3,0.45],rf:[0.22,0,0.35],lf:[-0.1,0,-0.1]},
- {n:"Pen Step L",h:"Both up",f:"L knee forward, R trail",t:"Other side",flow:"A",rh:[0.28,1.3,0.45],lh:[-0.28,1.3,0.45],rf:[0.1,0,-0.1],lf:[-0.22,0,0.35]},
- {n:"Circle Right",h:"Guard up",f:"R leads, L follows",t:"Never cross feet",flow:"A",rh:[0.32,1.38,0.3],lh:[-0.32,1.38,0.3],rf:[0.18,0,0.18],lf:[-0.12,0,-0.14]},
- {n:"Circle Left",h:"Guard up",f:"L leads, R follows",t:"Small steps",flow:"A",rh:[0.32,1.38,0.3],lh:[-0.32,1.38,0.3],rf:[0.12,0,-0.14],lf:[-0.18,0,0.18]},
- {n:"Snap + Circle",h:"R snaps to hip, then L",f:"Snapping foot steps",t:"RIGHT hand=RIGHT foot",flow:"A",rh:[0.4,1.05,0.2],lh:[-0.3,1.4,0.3],rf:[0.18,0,0.22],lf:[-0.15,0,-0.15]},
- {n:"Collar Tie R",h:"R behind neck, L on bicep",f:"R forward",t:"R hand=R foot",flow:"B",rh:[0.18,1.62,0.42],lh:[-0.38,1.32,0.32],rf:[0.14,0,0.22],lf:[-0.14,0,-0.15]},
- {n:"Collar Tie L",h:"L behind neck, R on bicep",f:"L forward",t:"L hand=L foot",flow:"B",rh:[0.38,1.32,0.32],lh:[-0.18,1.62,0.42],rf:[0.14,0,-0.15],lf:[-0.14,0,0.22]},
- {n:"Snap Down R",h:"R pulls to R hip",f:"R steps, level change",t:"Elbow tight to hip",flow:"B",rh:[0.35,1.0,0.18],lh:[-0.32,1.38,0.28],rf:[0.18,0,0.24],lf:[-0.14,0,-0.12]},
- {n:"Snap Down L",h:"L pulls to L hip",f:"L steps, level change",t:"Other side",flow:"B",rh:[0.32,1.38,0.28],lh:[-0.35,1.0,0.18],rf:[0.14,0,-0.12],lf:[-0.18,0,0.24]},
- {n:"Snap to Inside Tie",h:"R snap -> L inside",f:"R fwd->small back",t:"Snap then swim",flow:"B",rh:[0.3,1.08,0.22],lh:[-0.2,1.38,0.38],rf:[0.12,0,0.2],lf:[-0.12,0,-0.1]},
- {n:"Double Collar Tie",h:"Both hands neck",f:"Either low",t:"Elbows down",flow:"B",rh:[0.16,1.6,0.38],lh:[-0.16,1.6,0.38],rf:[0.12,0,0.15],lf:[-0.12,0,-0.1]},
- {n:"Collar + Tricep",h:"R neck, L tricep",f:"R forward",t:"Neck+arm control",flow:"B",rh:[0.18,1.62,0.4],lh:[-0.42,1.28,0.28],rf:[0.14,0,0.22],lf:[-0.14,0,-0.14]},
- {n:"Pull to Opposite Tie",h:"R neck->pull->L neck",f:"Pulling foot through",t:"Hand swap",flow:"B",rh:[0.05,1.4,0.32],lh:[-0.2,1.6,0.4],rf:[0.12,0,0.16],lf:[-0.12,0,0.16]},
- {n:"Double Insides",h:"Both INSIDE biceps, palms up",f:"Square, chest up",t:"Elbows IN!",flow:"C",rh:[0.18,1.32,0.42],lh:[-0.18,1.32,0.42],rf:[0.1,0,0.08],lf:[-0.1,0,-0.08]},
- {n:"Double Outsides",h:"Both on triceps",f:"Square, elbows tight",t:"Stay tight",flow:"C",rh:[0.42,1.28,0.28],lh:[-0.42,1.28,0.28],rf:[0.1,0,0.08],lf:[-0.1,0,-0.08]},
- {n:"Pummel In R",h:"R swims over+inside",f:"R small step in",t:"Swim R in",flow:"C",rh:[0.14,1.34,0.44],lh:[-0.4,1.3,0.22],rf:[0.16,0,0.16],lf:[-0.1,0,-0.08]},
- {n:"Pummel In L",h:"L swims over+inside",f:"L small step in",t:"Other side",flow:"C",rh:[0.4,1.3,0.22],lh:[-0.14,1.34,0.44],rf:[0.1,0,-0.08],lf:[-0.16,0,0.16]},
- {n:"Elbow Pass R",h:"R slaps his L elbow in",f:"R pulls, R steps",t:"Slap elbow, take inside",flow:"C",rh:[0.32,1.32,0.38],lh:[-0.28,1.36,0.28],rf:[0.16,0,0.2],lf:[-0.12,0,-0.12]},
- {n:"Elbow Pass L",h:"L slaps his R elbow in",f:"L pulls, L steps",t:"Mirror",flow:"C",rh:[0.28,1.36,0.28],lh:[-0.32,1.32,0.38],rf:[0.12,0,-0.12],lf:[-0.16,0,0.2]},
- {n:"Stripping to Insides",h:"Shrug elbows, punch in",f:"Square, hips in",t:"Tight elbows win",flow:"C",rh:[0.16,1.30,0.44],lh:[-0.16,1.30,0.44],rf:[0.1,0,0.08],lf:[-0.1,0,-0.08]},
- {n:"Inside to Collar",h:"R inside -> R collar",f:"R forward",t:"Shoot to neck",flow:"C",rh:[0.18,1.62,0.4],lh:[-0.2,1.32,0.36],rf:[0.14,0,0.2],lf:[-0.12,0,-0.1]},
- {n:"Arm Drag R (his R)",h:"L wrist, R tricep->L hip",f:"L step THROUGH",t:"L wrist/R tricep",flow:"D",rh:[0.08,1.18,0.32],lh:[-0.38,1.14,0.28],rf:[0.08,0,-0.06],lf:[-0.2,0,0.28]},
- {n:"Arm Drag L (his L)",h:"R wrist, L tricep->R hip",f:"R step THROUGH",t:"R wrist/L tricep",flow:"D",rh:[0.38,1.14,0.28],lh:[-0.08,1.18,0.32],rf:[0.2,0,0.28],lf:[-0.08,0,-0.06]},
- {n:"Arm Drag to Back",h:"Same + hips past",f:"Same+full turn",t:"Hips past after pull",flow:"D",rh:[0.06,1.16,0.22],lh:[-0.34,1.12,0.18],rf:[0.06,0,-0.02],lf:[-0.18,0,0.32]},
- {n:"Fake Drag to Snap",h:"Show drag, snap opposite",f:"Feint then snap foot",t:"Sell fake with hands",flow:"D",rh:[0.16,1.6,0.38],lh:[-0.3,1.2,0.3],rf:[0.14,0,0.14],lf:[-0.12,0,-0.08]},
- {n:"Arm Slap R",h:"R slaps his L bicep down",f:"R presses",t:"Slap down",flow:"D",rh:[0.44,1.22,0.24],lh:[-0.28,1.36,0.3],rf:[0.14,0,0.18],lf:[-0.12,0,-0.1]},
- {n:"Arm Slap L",h:"L slaps his R bicep down",f:"L presses",t:"Other arm",flow:"D",rh:[0.28,1.36,0.3],lh:[-0.44,1.22,0.24],rf:[0.12,0,-0.1],lf:[-0.14,0,0.18]},
- {n:"2-on-1 Russian R",h:"R wrist+L tricep on his L",f:"L forward, angle off",t:"Both on 1 arm",flow:"D",rh:[0.02,1.24,0.38],lh:[-0.28,1.26,0.4],rf:[0.08,0,-0.06],lf:[-0.16,0,0.22]},
- {n:"2-on-1 L",h:"L wrist+R tricep on his R",f:"R forward, angle",t:"Mirror",flow:"D",rh:[0.28,1.26,0.4],lh:[-0.02,1.24,0.38],rf:[0.16,0,0.22],lf:[-0.08,0,-0.06]},
- {n:"Underhook R",h:"R under armpit, palm up back",f:"R forward, chest in",t:"Head to side",flow:"E",rh:[0.42,1.38,0.14],lh:[-0.28,1.32,0.32],rf:[0.16,0,0.22],lf:[-0.1,0,-0.12]},
- {n:"Underhook L",h:"L under armpit",f:"L forward",t:"Mirror",flow:"E",rh:[0.28,1.32,0.32],lh:[-0.42,1.38,0.14],rf:[0.1,0,-0.12],lf:[-0.16,0,0.22]},
- {n:"Overhook / Whizzer R",h:"R over his L, clamp",f:"L forward to sprawl",t:"Clamp, hips back",flow:"E",rh:[0.42,1.36,0.26],lh:[-0.28,1.34,0.3],rf:[0.08,0,-0.1],lf:[-0.14,0,0.18]},
- {n:"Overhook L",h:"L over his R",f:"R forward",t:"Mirror",flow:"E",rh:[0.28,1.34,0.3],lh:[-0.42,1.36,0.26],rf:[0.14,0,0.18],lf:[-0.08,0,-0.1]},
- {n:"Underhook to Body Lock",h:"R underhook+L waist",f:"Either, hips in",t:"Lock waist",flow:"E",rh:[0.38,1.24,0.12],lh:[-0.36,1.24,0.12],rf:[0.1,0,0.12],lf:[-0.1,0,-0.08]},
- {n:"Front Head Pinch",h:"Both cup head, pinch",f:"Back, hips down",t:"After snap",flow:"E",rh:[0.14,1.52,0.36],lh:[-0.14,1.52,0.36],rf:[0.08,0,-0.08],lf:[-0.08,0,-0.12]},
- {n:"Front Headlock",h:"Gable grip around neck",f:"Back, hips low",t:"Head control only",flow:"F",rh:[0.12,1.48,0.38],lh:[-0.12,1.48,0.38],rf:[0.06,0,-0.12],lf:[-0.06,0,-0.16]},
- {n:"Cow Catcher R",h:"R over neck, L on arm",f:"R forward, snap side",t:"R over top",flow:"F",rh:[0.26,1.58,0.22],lh:[-0.34,1.26,0.28],rf:[0.14,0,0.2],lf:[-0.1,0,-0.12]},
- {n:"Cow Catcher L",h:"L over neck, R on arm",f:"L forward",t:"Mirror",flow:"F",rh:[0.34,1.26,0.28],lh:[-0.26,1.58,0.22],rf:[0.1,0,-0.12],lf:[-0.14,0,0.2]},
- {n:"Snap to Front Lock",h:"R snap->gable head lock",f:"R steps, drop level",t:"Snap then lock",flow:"F",rh:[0.1,1.46,0.36],lh:[-0.1,1.46,0.36],rf:[0.12,0,0.16],lf:[-0.08,0,-0.1]},
- {n:"Snap to Cow Catcher",h:"L snap->R over",f:"L snap, R over",t:"Snap opposite to lock",flow:"F",rh:[0.28,1.56,0.2],lh:[-0.3,1.08,0.18],rf:[0.08,0,-0.06],lf:[-0.14,0,0.16]},
- {n:"Chin Strap",h:"R cups jaw, L underhooks",f:"R forward, head pressure",t:"Cup chin, drive",flow:"F",rh:[0.2,1.62,0.34],lh:[-0.38,1.36,0.14],rf:[0.14,0,0.2],lf:[-0.1,0,-0.1]},
- {n:"Duck Under R",h:"R inside+L pulls->duck",f:"R step through, level",t:"Pull L, step R under",flow:"G",rh:[0.32,1.32,0.32],lh:[-0.34,1.18,0.26],rf:[0.18,0,0.3],lf:[-0.08,0,-0.08]},
- {n:"Duck Under L",h:"L inside+R pulls->duck",f:"L step through",t:"Mirror",flow:"G",rh:[0.34,1.18,0.26],lh:[-0.32,1.32,0.32],rf:[0.08,0,-0.08],lf:[-0.18,0,0.3]},
- {n:"Shrug / Shuck R",h:"R pries tie off, slap by",f:"R angles",t:"Pry and slap past",flow:"G",rh:[0.44,1.28,0.18],lh:[-0.26,1.34,0.3],rf:[0.16,0,0.18],lf:[-0.08,0,-0.06]},
- {n:"Shrug L",h:"L pries tie off",f:"L angles",t:"Mirror",flow:"G",rh:[0.26,1.34,0.3],lh:[-0.44,1.28,0.18],rf:[0.08,0,-0.06],lf:[-0.16,0,0.18]},
- {n:"Throw-By R",h:"R shoves L tricep past",f:"R steps past, hips by",t:"Push past, don't pull",flow:"G",rh:[0.48,1.26,0.18],lh:[-0.24,1.36,0.28],rf:[0.2,0,0.26],lf:[-0.06,0,-0.04]},
- {n:"Throw-By L",h:"L shoves R tricep",f:"L steps past",t:"Mirror",flow:"G",rh:[0.24,1.36,0.28],lh:[-0.48,1.26,0.18],rf:[0.06,0,-0.04],lf:[-0.2,0,0.26]},
+ {n:"Wrestling Stance R-Lead",h:"R up, L up - elbows to ribs",f:"R forward, L back",t:"Bounce, stay low",flow:"A"},
+ {n:"Wrestling Stance L-Lead",h:"L up, R up - mirror",f:"L forward, R back",t:"Switch lead",flow:"A"},
+ {n:"Level Change",h:"Both down to floor",f:"Either low, knees bend",t:"Chest up, hips back",flow:"A"},
+ {n:"Penetration Step R",h:"Both up - shooting",f:"R knee forward, L trail",t:"Back straight",flow:"A"},
+ {n:"Pen Step L",h:"Both up",f:"L knee forward, R trail",t:"Other side",flow:"A"},
+ {n:"Circle Right",h:"Guard up",f:"R leads, L follows",t:"Never cross feet",flow:"A"},
+ {n:"Circle Left",h:"Guard up",f:"L leads, R follows",t:"Small steps",flow:"A"},
+ {n:"Snap + Circle",h:"R snaps to hip, then L",f:"Snapping foot steps",t:"RIGHT hand=RIGHT foot",flow:"A"},
+ {n:"Collar Tie R",h:"R behind neck, L on bicep",f:"R forward",t:"R hand=R foot",flow:"B"},
+ {n:"Collar Tie L",h:"L behind neck, R on bicep",f:"L forward",t:"L hand=L foot",flow:"B"},
+ {n:"Snap Down R",h:"R pulls to R hip",f:"R steps, level change",t:"Elbow tight to hip",flow:"B"},
+ {n:"Snap Down L",h:"L pulls to L hip",f:"L steps, level change",t:"Other side",flow:"B"},
+ {n:"Snap to Inside Tie",h:"R snap -> L inside",f:"R fwd->small back",t:"Snap then swim",flow:"B"},
+ {n:"Double Collar Tie",h:"Both hands neck",f:"Either low",t:"Elbows down",flow:"B"},
+ {n:"Collar + Tricep",h:"R neck, L tricep",f:"R forward",t:"Neck+arm control",flow:"B"},
+ {n:"Pull to Opposite Tie",h:"R neck->pull->L neck",f:"Pulling foot through",t:"Hand swap",flow:"B"},
+ {n:"Double Insides",h:"Both INSIDE biceps, palms up",f:"Square, chest up",t:"Elbows IN!",flow:"C"},
+ {n:"Double Outsides",h:"Both on triceps",f:"Square, elbows tight",t:"Stay tight",flow:"C"},
+ {n:"Pummel In R",h:"R swims over+inside",f:"R small step in",t:"Swim R in",flow:"C"},
+ {n:"Pummel In L",h:"L swims over+inside",f:"L small step in",t:"Other side",flow:"C"},
+ {n:"Elbow Pass R",h:"R slaps his L elbow in",f:"R pulls, R steps",t:"Slap elbow, take inside",flow:"C"},
+ {n:"Elbow Pass L",h:"L slaps his R elbow in",f:"L pulls, L steps",t:"Mirror",flow:"C"},
+ {n:"Stripping to Insides",h:"Shrug elbows, punch in",f:"Square, hips in",t:"Tight elbows win",flow:"C"},
+ {n:"Inside to Collar",h:"R inside -> R collar",f:"R forward",t:"Shoot to neck",flow:"C"},
+ {n:"Arm Drag R (his R)",h:"L wrist, R tricep->L hip",f:"L step THROUGH",t:"L wrist/R tricep",flow:"D"},
+ {n:"Arm Drag L (his L)",h:"R wrist, L tricep->R hip",f:"R step THROUGH",t:"R wrist/L tricep",flow:"D"},
+ {n:"Arm Drag to Back",h:"Same + hips past",f:"Same+full turn",t:"Hips past after pull",flow:"D"},
+ {n:"Fake Drag to Snap",h:"Show drag, snap opposite",f:"Feint then snap foot",t:"Sell fake with hands",flow:"D"},
+ {n:"Arm Slap R",h:"R slaps his L bicep down",f:"R presses",t:"Slap down",flow:"D"},
+ {n:"Arm Slap L",h:"L slaps his R bicep down",f:"L presses",t:"Other arm",flow:"D"},
+ {n:"2-on-1 Russian R",h:"R wrist+L tricep on his L",f:"L forward, angle off",t:"Both on 1 arm",flow:"D"},
+ {n:"2-on-1 L",h:"L wrist+R tricep on his R",f:"R forward, angle",t:"Mirror",flow:"D"},
+ {n:"Underhook R",h:"R under armpit, palm up back",f:"R forward, chest in",t:"Head to side",flow:"E"},
+ {n:"Underhook L",h:"L under armpit",f:"L forward",t:"Mirror",flow:"E"},
+ {n:"Overhook / Whizzer R",h:"R over his L, clamp",f:"L forward to sprawl",t:"Clamp, hips back",flow:"E"},
+ {n:"Overhook L",h:"L over his R",f:"R forward",t:"Mirror",flow:"E"},
+ {n:"Underhook to Body Lock",h:"R underhook+L waist",f:"Either, hips in",t:"Lock waist",flow:"E"},
+ {n:"Front Head Pinch",h:"Both cup head, pinch",f:"Back, hips down",t:"After snap",flow:"E"},
+ {n:"Front Headlock",h:"Gable grip around neck",f:"Back, hips low",t:"Head control only",flow:"F"},
+ {n:"Cow Catcher R",h:"R over neck, L on arm",f:"R forward, snap side",t:"R over top",flow:"F"},
+ {n:"Cow Catcher L",h:"L over neck, R on arm",f:"L forward",t:"Mirror",flow:"F"},
+ {n:"Snap to Front Lock",h:"R snap->gable head lock",f:"R steps, drop level",t:"Snap then lock",flow:"F"},
+ {n:"Snap to Cow Catcher",h:"L snap->R over",f:"L snap, R over",t:"Snap opposite to lock",flow:"F"},
+ {n:"Chin Strap",h:"R cups jaw, L underhooks",f:"R forward, head pressure",t:"Cup chin, drive",flow:"F"},
+ {n:"Duck Under R",h:"R inside+L pulls->duck",f:"R step through, level",t:"Pull L, step R under",flow:"G"},
+ {n:"Duck Under L",h:"L inside+R pulls->duck",f:"L step through",t:"Mirror",flow:"G"},
+ {n:"Shrug / Shuck R",h:"R pries tie off, slap by",f:"R angles",t:"Pry and slap past",flow:"G"},
+ {n:"Shrug L",h:"L pries tie off",f:"L angles",t:"Mirror",flow:"G"},
+ {n:"Throw-By R",h:"R shoves L tricep past",f:"R steps past, hips by",t:"Push past, don't pull",flow:"G"},
+ {n:"Throw-By L",h:"L shoves R tricep",f:"L steps past",t:"Mirror",flow:"G"},
 ];
+
+// Poses authored for the real rig. Data frame (m): x = the figure's RIGHT (+), y up, z = toward the opponent; the feet-midpoint is the origin.
+// The opponent (ghost) stands at z = 0.52: neck (0,1.46,.50), shoulders x +-0.2 (their LEFT is our +x), biceps x +-0.27, armpits (+-0.18,1.3,.52), hips +-0.15.
+// Entry: [rh, lh, rf, lf, hip, lean]  hip = how far the pelvis drops from standing (m), lean = torso forward lean (rad).
+// Left-side moves are exact mirrors of the right-side move (index given as 'mN' = mirror of move N, 1-based).
+const POSE_SRC=[
+ [[0.24,1.18,0.34],[-0.24,1.16,0.28],[0.22,0,0.22],[-0.2,0,-0.22],0.16,0.16],   //1 stance R-lead
+ 'm1',
+ [[0.26,0.95,0.42],[-0.26,0.95,0.42],[0.24,0,0.18],[-0.24,0,-0.18],0.36,0.30],   //3 level change
+ [[0.18,0.92,0.56],[-0.18,0.92,0.56],[0.2,0,0.56],[-0.16,0,-0.40],0.50,0.40],    //4 penetration step R
+ 'm4',
+ [[0.3,1.2,0.3],[-0.24,1.18,0.28],[0.3,0,0.14],[-0.16,0,-0.2],0.17,0.16],       //6 circle R
+ 'm6',
+ [[0.28,1.0,0.22],[-0.24,1.22,0.30],[0.2,0,0.2],[-0.2,0,-0.2],0.19,0.2],        //8 snap + circle
+ [[0.05,1.5,0.58],[-0.28,1.26,0.42],[0.2,0,0.24],[-0.2,0,-0.2],0.14,0.18],      //9 collar tie R
+ 'm9',
+ [[0.28,0.98,0.14],[-0.2,1.3,0.42],[0.2,0,0.22],[-0.2,0,-0.2],0.30,0.34],       //11 snap down R
+ 'm11',
+ [[0.22,1.08,0.30],[-0.15,1.26,0.42],[0.16,0,0.2],[-0.18,0,-0.15],0.16,0.18],   //13 snap to inside tie
+ [[0.09,1.5,0.57],[-0.09,1.5,0.57],[0.18,0,0.12],[-0.18,0,-0.1],0.15,0.2],      //14 double collar tie
+ [[0.06,1.5,0.58],[-0.28,1.25,0.56],[0.2,0,0.24],[-0.2,0,-0.2],0.15,0.18],      //15 collar + tricep
+ [[0.1,1.42,0.48],[-0.08,1.5,0.57],[0.2,0,0.1],[-0.2,0,0.1],0.15,0.18],         //16 pull to opposite tie
+ [[0.16,1.22,0.40],[-0.16,1.22,0.40],[0.2,0,0.1],[-0.2,0,-0.08],0.15,0.15],     //17 double insides
+ [[0.29,1.25,0.54],[-0.29,1.25,0.54],[0.2,0,0.1],[-0.2,0,-0.08],0.15,0.15],     //18 double outsides
+ [[0.15,1.3,0.45],[-0.27,1.22,0.44],[0.2,0,0.2],[-0.18,0,-0.12],0.16,0.18],     //19 pummel in R
+ 'm19',
+ [[0.27,1.15,0.44],[-0.2,1.3,0.42],[0.2,0,0.2],[-0.18,0,-0.14],0.16,0.18],      //21 elbow pass R
+ 'm21',
+ [[0.15,1.24,0.44],[-0.15,1.24,0.44],[0.2,0,0.1],[-0.2,0,-0.08],0.15,0.15],     //23 stripping to insides
+ [[0.05,1.5,0.58],[-0.16,1.24,0.42],[0.18,0,0.2],[-0.18,0,-0.14],0.15,0.18],    //24 inside to collar
+ [[-0.12,1.24,0.46],[-0.30,1.14,0.38],[0.12,0,-0.12],[-0.2,0,0.30],0.20,0.20],  //25 arm drag R
+ 'm25',
+ [[-0.15,1.02,0.20],[-0.32,1.10,0.26],[0.1,0,-0.1],[-0.22,0,0.34],0.22,0.25],   //27 arm drag to back
+ [[0.2,1.3,0.42],[-0.28,1.05,0.30],[0.16,0,0.14],[-0.16,0,-0.1],0.22,0.22],     //28 fake drag to snap
+ [[0.3,1.15,0.42],[-0.24,1.22,0.32],[0.2,0,0.2],[-0.2,0,-0.16],0.16,0.18],      //29 arm slap R
+ 'm29',
+ [[0.22,1.12,0.38],[0.05,1.28,0.50],[0.18,0,-0.1],[-0.2,0,0.24],0.18,0.2],      //31 2-on-1 R
+ 'm31',
+ [[0.2,1.38,0.60],[-0.26,1.28,0.42],[0.18,0,0.24],[-0.2,0,-0.18],0.16,0.22],    //33 underhook R
+ 'm33',
+ [[0.2,1.32,0.56],[-0.26,1.26,0.42],[0.2,0,-0.14],[-0.2,0,0.2],0.20,0.10],      //35 whizzer R
+ 'm35',
+ [[0.1,1.1,0.66],[-0.1,1.1,0.66],[0.16,0,0.30],[-0.18,0,0.05],0.22,0.20],       //37 underhook to body lock
+ [[0.12,1.52,0.46],[-0.12,1.52,0.46],[0.14,0,0.05],[-0.14,0,-0.16],0.24,0.30],  //38 front head pinch
+ [[0.06,1.34,0.50],[-0.06,1.34,0.50],[0.22,0,0.0],[-0.22,0,-0.3],0.30,0.32],    //39 front headlock
+ [[0.02,1.42,0.55],[-0.27,1.22,0.42],[0.18,0,0.2],[-0.2,0,-0.14],0.18,0.2],     //40 cow catcher R
+ 'm40',
+ [[0.08,1.38,0.50],[-0.08,1.38,0.50],[0.16,0,0.14],[-0.16,0,-0.16],0.28,0.30],  //42 snap to front lock
+ [[0.1,1.42,0.50],[-0.26,1.05,0.30],[0.12,0,-0.1],[-0.16,0,0.18],0.24,0.26],    //43 snap to cow catcher
+ [[0.08,1.55,0.52],[-0.2,1.38,0.60],[0.18,0,0.22],[-0.2,0,-0.12],0.18,0.24],    //44 chin strap
+ [[0.14,1.1,0.40],[-0.3,1.3,0.45],[0.2,0,0.36],[-0.18,0,-0.12],0.34,0.35],      //45 duck under R
+ 'm45',
+ [[0.28,1.32,0.40],[-0.24,1.22,0.34],[0.26,0,0.14],[-0.18,0,-0.12],0.17,0.18],  //47 shrug R
+ 'm47',
+ [[0.22,1.28,0.54],[-0.22,1.2,0.40],[0.26,0,0.34],[-0.12,0,-0.08],0.22,0.2],    //49 throw-by R
+ 'm49',
+];
+const POSE=[];
+for(let i=0;i<50;i++){ const e=POSE_SRC[i]; if(typeof e==='string'){ const o=POSE[parseInt(e.slice(1))-1]; POSE.push([[-o[1][0],o[1][1],o[1][2]],[-o[0][0],o[0][1],o[0][2]],[-o[3][0],0,o[3][2]],[-o[2][0],0,o[2][2]],o[4],o[5]]); } else POSE.push(e); }
+POSE.forEach((p,i)=>{ const m=moves[i]; m.rh=p[0]; m.lh=p[1]; m.rf=p[2]; m.lf=p[3]; m.hip=p[4]; m.lean=p[5]; });
 
 let idx=0, playing=true, t=0, dur=2.8, mirrored=false, voiceOn=false;
 const canvas=document.getElementById('c');
@@ -139,12 +201,13 @@ renderer.setClearColor(0x0f1115);
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0x0f1115, 6, 12);
 const camera=new THREE.PerspectiveCamera(38, innerWidth/innerHeight, 0.1, 100);
-camera.position.set(0,1.45,3.2);
+camera.position.set(1.9,1.9,2.9); // three-quarter view from behind-right: hands held in front of the body stay visible, R stays on screen-right
 const controls=new OrbitControls(camera, canvas);
-controls.target.set(0,0.9,0); controls.enableDamping=true; controls.minDistance=1.8; controls.maxDistance=6;
+controls.target.set(0,0.9,0); controls.enableDamping=true; controls.minDistance=1.8; controls.maxDistance=7;
 controls.maxPolarAngle=Math.PI*0.48; controls.update();
 
 // lights
+const pm=new THREE.PMREMGenerator(renderer); scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture; scene.environmentIntensity=0.5;
 scene.add(new THREE.HemisphereLight(0x8fb4ff, 0x0a0e14, 1.1));
 const dl=new THREE.DirectionalLight(0xffffff,1.2); dl.position.set(2,4,3); scene.add(dl);
 const dl2=new THREE.DirectionalLight(0x5ee1ff,0.6); dl2.position.set(-3,2,-2); scene.add(dl2);
@@ -154,13 +217,14 @@ const grid=new THREE.GridHelper(4,16,0x1e2a3a,0x16202f); grid.position.y=0.01; s
 
 // opponent ghost (for reference)
 function makeGhost(){
+  // the reference opponent: stands where the grips land (neck ~(0,1.46), shoulders +-0.2, chest front ~0.35 m ahead of our feet midpoint)
   const g=new THREE.Group();
-  const body=new THREE.Mesh(new THREE.CapsuleGeometry(0.18,0.45,6,12), new THREE.MeshStandardMaterial({color:0x2a3447, transparent:true, opacity:0.35}));
-  body.position.y=1.0; g.add(body);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(0.13,16,12), new THREE.MeshStandardMaterial({color:0x3a4458, transparent:true, opacity:0.4})); head.position.y=1.42; g.add(head);
-  g.position.set(0,0,-0.75); g.rotation.y=Math.PI;
+  const body=new THREE.Mesh(new THREE.CapsuleGeometry(0.16,0.5,6,12), new THREE.MeshStandardMaterial({color:0x2a3447, transparent:true, opacity:0.35}));
+  body.position.y=1.12; g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.12,16,12), new THREE.MeshStandardMaterial({color:0x3a4458, transparent:true, opacity:0.4})); head.position.y=1.62; g.add(head);
+  g.position.set(0,0,-0.52);
   scene.add(g);
-  const txt=makeText("OPPONENT",0x6b7a90); txt.position.set(0,0.02,0); txt.scale.set(0.6,0.6,0.6); g.add(txt);
+  const txt=makeText("OPPONENT",0x6b7a90); txt.position.set(0,0.02,-0.45); txt.scale.set(0.6,0.6,0.6); scene.add(txt);
 }
 makeGhost();
 
@@ -169,55 +233,41 @@ function makeText(t,c){
   const tex=new THREE.CanvasTexture(cnv); const m=new THREE.SpriteMaterial({map:tex, transparent:true}); return new THREE.Sprite(m);
 }
 
-// mannequin
-const mannequin=new THREE.Group(); scene.add(mannequin);
-const skinMat=new THREE.MeshStandardMaterial({color:0xdbe8ff, roughness:0.5});
-const jointMat=new THREE.MeshStandardMaterial({color:0x5ee1ff, emissive:0x0a3a4a, emissiveIntensity:0.5});
-const torso=new THREE.Mesh(new THREE.CapsuleGeometry(0.17,0.42,8,16), skinMat); torso.position.y=1.02; mannequin.add(torso);
-const head=new THREE.Mesh(new THREE.SphereGeometry(0.15,20,16), skinMat); head.position.y=1.44; mannequin.add(head);
-const headDot=new THREE.Mesh(new THREE.SphereGeometry(0.02,8,8), new THREE.MeshStandardMaterial({color:0x2a70ff})); headDot.position.set(0,1.44,0.12); mannequin.add(headDot);
-// limbs as capsules + hand spheres
-function limb(len, r){ return new THREE.Mesh(new THREE.CapsuleGeometry(r,len,6,10), skinMat); }
-const upperR=limb(0.28,0.05), lowerR=limb(0.26,0.045), upperL=limb(0.28,0.05), lowerL=limb(0.26,0.045);
-const upperRLeg=limb(0.36,0.07), lowerRLeg=limb(0.34,0.06), upperLLeg=limb(0.36,0.07), lowerLLeg=limb(0.34,0.06);
-[upperR,lowerR,upperL,lowerL,upperRLeg,lowerRLeg,upperLLeg,lowerLLeg].forEach(m=>mannequin.add(m));
-const handR=new THREE.Mesh(new THREE.SphereGeometry(0.075,16,12), new THREE.MeshStandardMaterial({color:0xff4d4d, emissive:0x661111})), handL=new THREE.Mesh(new THREE.SphereGeometry(0.075,16,12), new THREE.MeshStandardMaterial({color:0xffd23f, emissive:0x665500}));
-mannequin.add(handR); mannequin.add(handL);
+// figure: rigged character (figure.js) turned half a turn so it faces -Z (toward the opponent) and its right is +X.
+// The camera sits behind it, so screen-right = R.
+const rigRoot=new THREE.Group(); rigRoot.rotation.y=Math.PI; scene.add(rigRoot);
+let fig=null;
+function ringTex(hex){
+  const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d');
+  const g=x.createRadialGradient(64,64,22,64,64,62); g.addColorStop(0,hex+'00'); g.addColorStop(0.55,hex+'55'); g.addColorStop(1,hex+'00'); x.fillStyle=g; x.fillRect(0,0,128,128);
+  x.strokeStyle=hex; x.lineWidth=7; x.globalAlpha=0.9; x.beginPath(); x.arc(64,64,38,0,Math.PI*2); x.stroke();
+  return new THREE.CanvasTexture(c);
+}
+function marker(hex){ const m=new THREE.Sprite(new THREE.SpriteMaterial({map:ringTex(hex),transparent:true,depthTest:false,opacity:0.85})); m.scale.set(0.2,0.2,1); m.renderOrder=20; return m; }
+const COL={R:'#ff4d4d',L:'#ffd23f'};
+const handMk={R:marker(COL.R),L:marker(COL.L)};
 const labelR=makeText("R",0xff4d4d), labelL=makeText("L",0xffd23f);
-handR.add(labelR); handL.add(labelL); labelR.position.y=0.16; labelL.position.y=0.16;
-const footR=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.06,0.22), new THREE.MeshStandardMaterial({color:0x5ee1ff})), footL=footR.clone();
-footR.material=footR.material.clone(); footL.material=footL.material.clone();
-mannequin.add(footR); mannequin.add(footL);
-const youLabel=makeText("YOU",0x5ee1ff); youLabel.position.y=0.02; youLabel.scale.set(0.7,0.7,0.7); mannequin.add(youLabel);
+labelR.material.depthTest=false; labelL.material.depthTest=false; labelR.renderOrder=21; labelL.renderOrder=21; labelR.scale.set(1,0.25,1); labelL.scale.set(1,0.25,1);
+const footMk={R:footRing(0xff4d4d),L:footRing(0xffd23f)};
+function footRing(c){ const m=new THREE.Mesh(new THREE.RingGeometry(0.11,0.15,40), new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0.85,side:THREE.DoubleSide,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.y=0.012; return m; }
+const rigAnchor={R:null,L:null};
+for(const k of ['R','L']){ rigRoot.add(handMk[k]); rigRoot.add(footMk[k]); }
+rigRoot.add(labelR); rigRoot.add(labelL);
 
-// IK helper - point limbs at hand targets
-function placeLimb(upper, lower, hand, shoulder, target){
-  const mid=new THREE.Vector3().lerpVectors(shoulder,target,0.48);
-  // add elbow bend out
-  const dir=new THREE.Vector3().subVectors(target,shoulder); const len=dir.length();
-  const side = shoulder.x>0 ? 1 : -1;
-  mid.x += side*0.07; mid.y -= 0.04;
-  upper.position.copy(new THREE.Vector3().lerpVectors(shoulder,mid,0.5));
-  upper.lookAt(mid); upper.rotateX(Math.PI/2);
-  lower.position.copy(new THREE.Vector3().lerpVectors(mid,target,0.5));
-  lower.lookAt(target); lower.rotateX(Math.PI/2);
-  hand.position.copy(target);
-}
-function placeLeg(upper, lower, foot, hip, target){
-  const knee=new THREE.Vector3(hip.x*0.6 + target.x*0.4, 0.42, hip.z*0.5+target.z*0.5);
-  upper.position.copy(new THREE.Vector3().lerpVectors(hip,knee,0.5)); upper.lookAt(knee); upper.rotateX(Math.PI/2);
-  lower.position.copy(new THREE.Vector3().lerpVectors(knee,target,0.5)); lower.lookAt(target); lower.rotateX(Math.PI/2);
-  foot.position.copy(target); foot.position.y=0.03;
-}
 
-let curTargets={rh:new THREE.Vector3(), lh:new THREE.Vector3(), rf:new THREE.Vector3(), lf:new THREE.Vector3()};
-let dstTargets={rh:new THREE.Vector3(), lh:new THREE.Vector3(), rf:new THREE.Vector3(), lf:new THREE.Vector3()};
+// targets live in figure-local space (+Z forward, +X = figure's left): move data x is the figure's right, so x flips sign.
+// Mirror swaps the limbs (the move's R hand/foot go to the figure's left side) instead of crossing the arms.
+const T={rh:new THREE.Vector3(), lh:new THREE.Vector3(), rf:new THREE.Vector3(), lf:new THREE.Vector3(), hip:0.15, lean:0.16};
+const D={rh:new THREE.Vector3(), lh:new THREE.Vector3(), rf:new THREE.Vector3(), lf:new THREE.Vector3(), hip:0.15, lean:0.16};
+let slot={R:'r',L:'l'}; // which physical limb carries the move's R / L marker
 function setDst(i){
-  const m=moves[i]; const mir=mirrored?-1:1;
-  dstTargets.rh.set(m.rh[0]*mir,m.rh[1],m.rh[2]); dstTargets.lh.set(m.lh[0]*mir,m.lh[1],m.lh[2]);
-  dstTargets.rf.set(m.rf[0]*mir,0.03,m.rf[2]); dstTargets.lf.set(m.lf[0]*mir,0.03,m.lf[2]);
+  const m=moves[i]; const mir=mirrored;
+  const put=(dst,a,foot)=>dst.set(-a[0]*(mir?-1:1), foot?0:a[1], a[2]);
+  put(mir?D.lh:D.rh,m.rh); put(mir?D.rh:D.lh,m.lh); put(mir?D.lf:D.rf,m.rf,true); put(mir?D.rf:D.lf,m.lf,true);
+  D.hip=m.hip; D.lean=m.lean;
+  slot={R:mir?'l':'r',L:mir?'r':'l'};
 }
-setDst(0); curTargets.rh.copy(dstTargets.rh); curTargets.lh.copy(dstTargets.lh); curTargets.rf.copy(dstTargets.rf); curTargets.lf.copy(dstTargets.lf);
+setDst(0); for(const k of ['rh','lh','rf','lf']) T[k].copy(D[k]); T.hip=D.hip; T.lean=D.lean;
 
 function updateInfo(){
   const m=moves[idx]; const flowName={A:"STANCE",B:"COLLAR",C:"PUMMEL",D:"DRAG/SLAP",E:"HOOKS",F:"FRONT LOCK",G:"DUCK/SHRUG"}[m.flow];
@@ -233,26 +283,28 @@ updateInfo();
 let last=performance.now();
 function animate(now){
   requestAnimationFrame(animate);
-  const dt=(now-last)/1000; last=now;
+  const dt=Math.min(0.1,(now-last)/1000); last=now;
   if(playing){ t+=dt*parseFloat(document.getElementById('speed').value); if(t>dur){ t=0; step(1); } }
-  // lerp targets
-  curTargets.rh.lerp(dstTargets.rh, 0.08); curTargets.lh.lerp(dstTargets.lh, 0.08);
-  curTargets.rf.lerp(dstTargets.rf, 0.08); curTargets.lf.lerp(dstTargets.lf, 0.08);
-  // breathing
-  const bob=Math.sin(now*0.0012)*0.015;
-  mannequin.position.y=bob;
-  const shoulderR=new THREE.Vector3(0.19,1.22,0), shoulderL=new THREE.Vector3(-0.19,1.22,0);
-  const hipR=new THREE.Vector3(0.1,0.72,0), hipL=new THREE.Vector3(-0.1,0.72,0);
-  placeLimb(upperR, lowerR, handR, shoulderR, curTargets.rh);
-  placeLimb(upperL, lowerL, handL, shoulderL, curTargets.lh);
-  placeLeg(upperRLeg, lowerRLeg, footR, hipR, curTargets.rf);
-  placeLeg(upperLLeg, lowerLLeg, footL, hipL, curTargets.lf);
-  // head look at opponent slightly
-  head.lookAt(0,1.42,-1);
-  controls.update(); renderer.render(scene,camera);
+  // lerp targets (same 0.08/frame feel at 60fps, frame-rate independent)
+  const k=1-Math.pow(1-0.08, dt*60);
+  for(const n of ['rh','lh','rf','lf']) T[n].lerp(D[n], k);
+  T.hip+=(D.hip-T.hip)*k; T.lean+=(D.lean-T.lean)*k;
+  controls.update();
+  if(fig){
+    const hp=fig.pose(T, now);
+    fig.group.position.y=Math.sin(now*0.0012)*0.006;
+    for(const c of ['R','L']){
+      const sl=slot[c]; handMk[c].position.copy(hp[sl]); handMk[c].position.y+=0.0;
+      const lab=c==='R'?labelR:labelL; lab.position.copy(hp[sl]); lab.position.y+=0.17;
+      footMk[c].position.x=(sl==='r'?T.rf:T.lf).x; footMk[c].position.z=(sl==='r'?T.rf:T.lf).z;
+    }
+    if(!window.__flowReady){ renderer.render(scene,camera); window.__flowReady=true; const l=document.getElementById('loading'); if(l) l.style.display='none'; document.getElementById('loadErr').style.display='none'; }
+  }
+  renderer.render(scene,camera);
 }
-animate(performance.now());
-window.__flowReady=true;
+requestAnimationFrame(animate);
+import('./figure.js').then(m=>m.loadFigure('assets/you-real.glb')).then(f=>{ fig=f; rigRoot.add(f.group); window.__flowFig=f; })
+  .catch(e=>{ console.error(e); const l=document.getElementById('loading'); if(l) l.style.display='none'; const er=document.getElementById('loadErr'); er.textContent='Could not load the 3D figure. Check your connection and reload.'; er.style.display='block'; });
 
 function step(d){
   const sel=document.getElementById('flowSel').value;
@@ -260,8 +312,12 @@ function step(d){
   else { const ids=moves.map((m,i)=>m.flow===sel?i:null).filter(v=>v!==null); let pos=ids.indexOf(idx); if(pos===-1) pos=d>0?-1:0; pos=(pos+d+ids.length)%ids.length; idx=ids[pos]; }
   t=0; setDst(idx); updateInfo();
 }
+window.__flowGo=i=>{idx=i; t=0; setDst(idx); updateInfo();}; // test hook: jump to move index
 function onResize(){ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight);
-  const dist=camera.aspect<1?Math.min(5.6,3.2/Math.max(camera.aspect,0.45)*0.8):3.2; const dir=camera.position.clone().sub(controls.target).normalize(); camera.position.copy(controls.target).addScaledVector(dir,dist); controls.target.y=camera.aspect<1?0.55:0.9; controls.update(); }
+  // landscape: whole figure centred; portrait: pull back and aim lower so the whole body sits above the bottom card
+  const por=camera.aspect<1, dist=por?Math.min(6.5,Math.max(4.6,2.4/Math.max(camera.aspect,0.4))):4.9;
+  const dir=camera.position.clone().sub(controls.target).normalize(); controls.target.y=por?0.62:0.62;
+  camera.position.copy(controls.target).addScaledVector(dir,dist); controls.update(); }
 addEventListener('resize', onResize); onResize();
 document.getElementById('play').onclick=e=>{ playing=!playing; e.target.textContent=playing?"⏸ Pause":"▶ Play"; };
 document.getElementById('next').onclick=()=>step(1); document.getElementById('prev').onclick=()=>step(-1);
